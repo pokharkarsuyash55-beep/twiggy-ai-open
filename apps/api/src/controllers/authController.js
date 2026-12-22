@@ -1,6 +1,6 @@
 
 import bcrypt from "bcryptjs";
-import User from "../../../packages/database/src/models/User.js";
+import User from "../../../../packages/database/src/models/User.js";
 
 export const registerUser = async (req, res) => {
   try {
