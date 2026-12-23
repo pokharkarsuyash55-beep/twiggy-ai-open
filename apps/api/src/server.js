@@ -5,6 +5,7 @@ import connectDatabase from "../../../packages/database/src/connection.js";
 import authRoutes from "./routes/authRoutes.js";
 import profileRoutes from "./routes/profileRoutes.js";
 import evalRoutes from "./routes/evalRoutes.js";
+import restaurantRoutes from "./routes/restaurantRoutes.js";
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/eval", evalRoutes);
+app.use("/api/restaurants", restaurantRoutes);
 
 const PORT = process.env.PORT || 5000;
 
