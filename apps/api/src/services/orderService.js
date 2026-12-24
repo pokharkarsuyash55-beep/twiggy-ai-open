@@ -73,7 +73,6 @@ const previewOrder = async (user) => {
       unit_price: item.unit_price
     })),
     total_amount: pricing.total_amount,
-    delivery_address: user.address,
     expires_at: expiresAt,
     is_used: false
   });
@@ -95,11 +94,7 @@ const previewOrder = async (user) => {
   };
 };
 
-const placeOrder = async (
-  confirmationId,
-  user,
-  additionalConfirmation = false
-) => {
+const placeOrder = async (confirmationId, user, additionalConfirmation = false) => {
   if (!confirmationId || typeof confirmationId !== "string") {
     throw new Error("Valid confirmation ID is required");
   }
@@ -215,12 +210,10 @@ const placeOrder = async (
     throw new Error("Confirmation has already been used or expired");
   }
 
-  let order;
-
   try {
     const orderId = `TWG-${randomUUID()}`;
 
-    order = await Order.create({
+    const order = await Order.create({
       order_id: orderId,
       user_id: user._id,
       restaurant_id: restaurant.id,
@@ -231,41 +224,45 @@ const placeOrder = async (
       total_amount: pricing.total_amount,
       delivery_address: user.address,
       status: "placed",
-      estimated_delivery_minutes:
-        Math.max(
-          ...cart.items.map((item) => item.prep_minutes)
-        ) + 30,
+      estimated_delivery_minutes: Math.max(
+        ...orderItems.map((item) => {
+          const dish = cart.items.find(
+            (cartItem) => cartItem.dish_id === item.dish_id
+          );
+          return dish.prep_minutes;
+        })
+      ) + 30,
       status_history: [{
         status: "placed",
         timestamp: new Date()
       }]
     });
+
+    await Cart.deleteOne({
+      _id: cart._id,
+      user_id: user._id
+    });
+
+    return {
+      order_id: order.order_id,
+      restaurant_name: order.restaurant_name,
+      items: order.items,
+      subtotal: order.subtotal,
+      delivery_fee: order.delivery_fee,
+      total_amount: order.total_amount,
+      delivery_address: order.delivery_address,
+      status: order.status,
+      estimated_delivery_minutes: order.estimated_delivery_minutes,
+      message: "Your order has been placed successfully"
+    };
   } catch (error) {
     await OrderConfirmation.updateOne(
-      { _id: confirmation._id, is_used: true },
+      { _id: confirmation._id },
       { $set: { is_used: false } }
     );
 
     throw error;
   }
-
-  await Cart.deleteOne({
-    _id: cart._id,
-    user_id: user._id
-  });
-
-  return {
-    order_id: order.order_id,
-    restaurant_name: order.restaurant_name,
-    items: order.items,
-    subtotal: order.subtotal,
-    delivery_fee: order.delivery_fee,
-    total_amount: order.total_amount,
-    delivery_address: order.delivery_address,
-    status: order.status,
-    estimated_delivery_minutes: order.estimated_delivery_minutes,
-    message: "Your order has been placed successfully"
-  };
 };
 
 export { previewOrder, placeOrder };
