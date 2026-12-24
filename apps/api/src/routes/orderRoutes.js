@@ -10,13 +10,26 @@ import {
 
 const router = express.Router();
 
+const developmentOnly = (req, res, next) => {
+  if (process.env.NODE_ENV !== "development") {
+    return res.status(404).json({
+      success: false,
+      message: "Route not found"
+    });
+  }
+
+  next();
+};
+
 router.post("/preview", authMiddleware, createOrderPreview);
 router.post("/place", authMiddleware, confirmAndPlaceOrder);
 router.get("/track/:orderId", authMiddleware, getOrderTracking);
 router.patch("/cancel/:orderId", authMiddleware, cancelCustomerOrder);
-
-if (process.env.NODE_ENV === "development") {
-  router.patch("/simulate/:orderId", authMiddleware, simulateOrderStatus);
-}
+router.patch(
+  "/simulate/:orderId",
+  developmentOnly,
+  authMiddleware,
+  simulateOrderStatus
+);
 
 export default router;
