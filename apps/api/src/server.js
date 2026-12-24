@@ -8,6 +8,7 @@ import evalRoutes from "./routes/evalRoutes.js";
 import restaurantRoutes from "./routes/restaurantRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
+import orderRouter from "./routes/orderRoutes.js"
 
 dotenv.config();
 
@@ -36,6 +37,7 @@ app.use("/api/eval", evalRoutes);
 app.use("/api/restaurants", restaurantRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/cart", cartRoutes);
+app.use("/api/orders",orderRouter);
 
 const PORT = process.env.PORT || 5000;
 

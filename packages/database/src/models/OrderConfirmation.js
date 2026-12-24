@@ -47,6 +47,10 @@ const orderConfirmationSchema = new mongoose.Schema(
       required: true,
       min: 0
     },
+    delivery_address: { 
+      type: String, 
+      required: true 
+    },
     expires_at: {
       type: Date,
       required: true,
