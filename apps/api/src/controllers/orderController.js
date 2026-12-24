@@ -4,6 +4,7 @@ import {
 } from "../services/orderService.js";
 import trackOrder from "../services/orderTrackingService.js";
 import updateOrderStatus from "../services/orderStatusService.js";
+import cancelOrder from "../services/orderCancellationService.js";
 
 export const createOrderPreview = async (req, res) => {
   try {
@@ -75,6 +76,29 @@ export const simulateOrderStatus = async (req, res) => {
     });
   } catch (error) {
     const statusCode = error.message === "Order not found" ? 404 : 400;
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+export const cancelCustomerOrder = async (req, res) => {
+  try {
+    const result = await cancelOrder(req.params.orderId, req.user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Order cancelled successfully",
+      result
+    });
+  } catch (error) {
+    let statusCode = 400;
+
+    if (error.message === "Order not found") {
+      statusCode = 404;
+    }
 
     return res.status(statusCode).json({
       success: false,
