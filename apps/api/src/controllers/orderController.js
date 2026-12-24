@@ -3,6 +3,7 @@ import {
   placeOrder
 } from "../services/orderService.js";
 import trackOrder from "../services/orderTrackingService.js";
+import updateOrderStatus from "../services/orderStatusService.js";
 
 export const createOrderPreview = async (req, res) => {
   try {
@@ -52,6 +53,25 @@ export const getOrderTracking = async (req, res) => {
       success: true,
       message: "Order tracking retrieved successfully",
       order
+    });
+  } catch (error) {
+    const statusCode = error.message === "Order not found" ? 404 : 400;
+
+    return res.status(statusCode).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+export const simulateOrderStatus = async (req, res) => {
+  try {
+    const result = await updateOrderStatus(req.params.orderId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Order status updated successfully",
+      result
     });
   } catch (error) {
     const statusCode = error.message === "Order not found" ? 404 : 400;
