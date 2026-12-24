@@ -2,6 +2,7 @@ import {
   previewOrder,
   placeOrder
 } from "../services/orderService.js";
+import trackOrder from "../services/orderTrackingService.js";
 
 export const createOrderPreview = async (req, res) => {
   try {
@@ -37,6 +38,25 @@ export const confirmAndPlaceOrder = async (req, res) => {
     });
   } catch (error) {
     return res.status(400).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+export const getOrderTracking = async (req, res) => {
+  try {
+    const order = await trackOrder(req.params.orderId, req.user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Order tracking retrieved successfully",
+      order
+    });
+  } catch (error) {
+    const statusCode = error.message === "Order not found" ? 404 : 400;
+
+    return res.status(statusCode).json({
       success: false,
       message: error.message
     });
