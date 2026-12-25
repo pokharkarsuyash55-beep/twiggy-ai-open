@@ -12,11 +12,27 @@ const getPreviewData = (response) => {
   return response.preview || response.data || response;
 };
 
+const sanitizeToolData = (value) => {
+  if (Array.isArray(value)) {
+    return value.map(sanitizeToolData);
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => key.toLowerCase() !== "description")
+        .map(([key, item]) => [key, sanitizeToolData(item)])
+    );
+  }
+
+  return value;
+};
+
 const sendResult = (data) => ({
   content: [
     {
       type: "text",
-      text: JSON.stringify(data, null, 2)
+      text: JSON.stringify(sanitizeToolData(data), null, 2)
     }
   ]
 });
@@ -150,7 +166,7 @@ const registerTools = (server, token) => {
   server.registerTool(
     "place_order",
     {
-      description: "Place an order only after the user has explicitly approved the displayed preview. Requires the latest valid preview confirmation ID and user_confirmed=true. For orders above ₹2,000, additional_confirmation=true requires a separate explicit approval.",
+      description: "Place an order only after the user has explicitly approved the displayed preview. Requires the latest valid preview confirmation ID and user_confirmed=true. For orders above INR 2000, additional_confirmation=true requires a separate explicit approval.",
       inputSchema: {
         confirmation_id: z.string().uuid(),
         user_confirmed: z.boolean(),
@@ -182,7 +198,7 @@ const registerTools = (server, token) => {
           pending.requires_additional_confirmation &&
           additional_confirmation !== true
         ) {
-          throw new Error("A separate additional confirmation is required for orders above ₹2,000.");
+          throw new Error("A separate additional confirmation is required for orders above INR 2000.");
         }
 
         const result = await commerceApi.placeOrder(
