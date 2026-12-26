@@ -1,12 +1,15 @@
 .app-container {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: 0 5%;
+  overflow: hidden;
 }
 
 .app-header {
   min-height: 82px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,15 +66,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.85fr);
   gap: 24px;
-  padding: 28px 0;
+  padding: 24px 0;
   min-height: 0;
+  overflow: hidden;
 }
 
 .chat-section {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 650px;
+  min-height: 0;
+  height: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
@@ -84,9 +89,11 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
 }
 
 .chat-header {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -120,13 +127,14 @@
 
 .chat-messages {
   flex: 1;
-  min-height: 350px;
-  max-height: 570px;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 25px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  scroll-behavior: smooth;
 }
 
 .message-row {
@@ -134,6 +142,7 @@
   align-items: flex-start;
   gap: 12px;
   max-width: 90%;
+  flex-shrink: 0;
 }
 
 .message-row.user {
@@ -174,6 +183,7 @@
 }
 
 .message-bubble {
+  max-width: 100%;
   padding: 13px 16px;
   border-radius: 4px 15px 15px 15px;
   background: #f6f4ef;
@@ -182,6 +192,7 @@
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .message-row.user .message-bubble {
@@ -190,19 +201,25 @@
 }
 
 .loading-message {
-  margin: 0 25px 12px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 10px 22px;
   color: var(--primary-dark);
   font-size: 13px;
   font-weight: 600;
+  background: #ffffff;
 }
 
 .chat-input-form {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 18px 22px;
   border-top: 1px solid var(--border);
   background: #ffffff;
+  position: relative;
+  z-index: 2;
 }
 
 .chat-input-form input {
@@ -229,6 +246,7 @@
 }
 
 .chat-input-form button {
+  flex-shrink: 0;
   height: 47px;
   padding: 0 23px;
   border: none;
@@ -249,15 +267,20 @@
   flex-direction: column;
   gap: 20px;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .cart-panel,
 .tool-trace {
+  flex-shrink: 0;
   padding: 21px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
 }
 
 .cart-header {
@@ -381,7 +404,8 @@
 }
 
 .app-footer {
-  padding: 17px 0;
+  flex-shrink: 0;
+  padding: 12px 0;
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--muted);
@@ -394,17 +418,20 @@
   }
 
   .app-main {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(400px, 1fr) auto;
+    overflow-y: auto;
   }
 
   .chat-section {
-    min-height: 600px;
+    min-height: 400px;
   }
 
   .side-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
+    overflow: visible;
   }
 }
 
@@ -415,6 +442,10 @@
 
   .app-header {
     min-height: 72px;
+  }
+
+  .brand {
+    gap: 9px;
   }
 
   .brand-icon {
@@ -436,40 +467,56 @@
   }
 
   .app-main {
-    padding: 15px 0;
+    padding: 12px 0;
     gap: 15px;
+    grid-template-rows: minmax(380px, 1fr) auto;
   }
 
   .chat-section {
-    min-height: 580px;
+    min-height: 380px;
   }
 
   .chat-header {
-    padding: 17px;
+    padding: 14px;
+  }
+
+  .chat-header h2 {
+    font-size: 17px;
   }
 
   .chat-messages {
-    padding: 17px 12px;
-    max-height: 500px;
+    padding: 15px 10px;
+    gap: 18px;
   }
 
   .message-row {
     max-width: 100%;
+    gap: 8px;
+  }
+
+  .message-avatar {
+    width: 31px;
+    height: 31px;
+    font-size: 14px;
   }
 
   .message-bubble {
+    padding: 11px 13px;
     font-size: 12px;
   }
 
   .chat-input-form {
-    padding: 12px;
+    padding: 10px;
+    gap: 8px;
   }
 
   .chat-input-form input {
+    height: 43px;
     font-size: 12px;
   }
 
   .chat-input-form button {
+    height: 43px;
     padding: 0 15px;
   }
 
@@ -480,5 +527,9 @@
   .cart-panel,
   .tool-trace {
     padding: 17px;
+  }
+
+  .app-footer {
+    padding: 9px 0;
   }
 }
