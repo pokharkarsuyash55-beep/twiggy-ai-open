@@ -1,5 +1,6 @@
 import "dotenv/config";
 import express from "express";
+import cors from "cors";
 import { randomUUID } from "crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -7,6 +8,20 @@ import authMiddleware from "./auth.js";
 import registerTools from "./tools.js";
 
 const app = express();
+app.use(cors({
+  origin: "http://localhost:5173",
+  methods: ["GET", "POST", "DELETE", "OPTIONS"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Accept",
+    "Mcp-Session-Id"
+  ],
+  exposedHeaders: [
+    "Mcp-Session-Id",
+    "Mcp-Protocol-Version"
+  ]
+}));
 const PORT = Number(process.env.MCP_PORT || 5001);
 
 app.use(express.json());
