@@ -1,6 +1,8 @@
 .app-container {
+  width: 100%;
   height: 100vh;
   height: 100dvh;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: 0 5%;
@@ -13,6 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -20,11 +23,13 @@
   display: flex;
   align-items: center;
   gap: 13px;
+  min-width: 0;
 }
 
 .brand-icon {
   width: 48px;
   height: 48px;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
   background: #fff0e3;
@@ -46,6 +51,7 @@
 }
 
 .connect-button {
+  flex-shrink: 0;
   border: none;
   border-radius: 10px;
   padding: 11px 23px;
@@ -53,12 +59,18 @@
   color: #ffffff;
   font-weight: 650;
   font-size: 14px;
-  transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .connect-button:hover:not(:disabled) {
   background: var(--primary-dark);
   transform: translateY(-1px);
+}
+
+.connect-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .app-main {
@@ -67,6 +79,7 @@
   grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.85fr);
   gap: 24px;
   padding: 24px 0;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -88,6 +101,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -97,6 +111,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 21px 25px;
   border-bottom: 1px solid var(--border);
 }
@@ -114,6 +129,7 @@
 }
 
 .online-status {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -127,14 +143,34 @@
 
 .chat-messages {
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   padding: 25px;
   display: flex;
   flex-direction: column;
   gap: 24px;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #d8d1c7 transparent;
+}
+
+.chat-messages::-webkit-scrollbar,
+.side-section::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb,
+.side-section::-webkit-scrollbar-thumb {
+  background: #d8d1c7;
+  border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-track,
+.side-section::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .message-row {
@@ -143,6 +179,7 @@
   gap: 12px;
   max-width: 90%;
   flex-shrink: 0;
+  min-width: 0;
 }
 
 .message-row.user {
@@ -189,7 +226,7 @@
   background: #f6f4ef;
   color: #39352f;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -255,11 +292,18 @@
   background: var(--primary);
   font-size: 13px;
   font-weight: 700;
-  transition: background 0.2s;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .chat-input-form button:hover:not(:disabled) {
   background: var(--primary-dark);
+  transform: translateY(-1px);
+}
+
+.chat-input-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .side-section {
@@ -269,12 +313,16 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d8d1c7 transparent;
 }
 
 .cart-panel,
 .tool-trace {
   flex-shrink: 0;
+  min-width: 0;
   padding: 21px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -287,6 +335,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-bottom: 18px;
 }
 
@@ -297,6 +346,7 @@
 }
 
 .cart-header button {
+  flex-shrink: 0;
   padding: 7px 12px;
   border: 1px solid #f3d4bc;
   border-radius: 8px;
@@ -304,6 +354,8 @@
   color: var(--primary-dark);
   font-size: 11px;
   font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .cart-header button:hover {
@@ -350,6 +402,7 @@
 .cart-total {
   display: flex;
   justify-content: space-between;
+  gap: 10px;
   padding-top: 17px;
   margin-top: 5px;
   font-size: 14px;
@@ -412,6 +465,12 @@
   font-size: 11px;
 }
 
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid rgba(252, 128, 25, 0.35);
+  outline-offset: 3px;
+}
+
 @media (max-width: 900px) {
   .app-container {
     padding: 0 3%;
@@ -421,6 +480,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(400px, 1fr) auto;
     overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .chat-section {
@@ -429,7 +489,7 @@
 
   .side-section {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     overflow: visible;
   }
@@ -442,6 +502,7 @@
 
   .app-header {
     min-height: 72px;
+    gap: 10px;
   }
 
   .brand {
@@ -451,10 +512,13 @@
   .brand-icon {
     width: 40px;
     height: 40px;
+    border-radius: 12px;
+    font-size: 21px;
   }
 
   .brand h1 {
     font-size: 19px;
+    overflow-wrap: anywhere;
   }
 
   .brand p {
@@ -482,6 +546,15 @@
 
   .chat-header h2 {
     font-size: 17px;
+  }
+
+  .chat-header p {
+    font-size: 11px;
+  }
+
+  .online-status {
+    font-size: 10px;
+    padding: 6px 8px;
   }
 
   .chat-messages {
@@ -513,15 +586,17 @@
   .chat-input-form input {
     height: 43px;
     font-size: 12px;
+    padding: 0 12px;
   }
 
   .chat-input-form button {
     height: 43px;
     padding: 0 15px;
+    font-size: 12px;
   }
 
   .side-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cart-panel,
@@ -531,5 +606,49 @@
 
   .app-footer {
     padding: 9px 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .app-container {
+    padding: 0 8px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .brand-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .connect-button {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .chat-header {
+    padding: 11px;
+  }
+
+  .online-status {
+    font-size: 9px;
+    padding: 5px 7px;
+  }
+
+  .chat-input-form button {
+    padding: 0 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
