@@ -8,3 +8,4 @@ coverage
 data/atlas-migration/
 .vercel
 .env*
+!.env.example
