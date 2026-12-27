@@ -39,6 +39,8 @@ Responsibilities:
 
 - React-based chat interface
 - User interaction and profile preferences
+- Profile management page
+- Updating personal details and delivery address
 - Restaurant and menu discovery
 - Cart display and updates
 - Order preview
@@ -54,6 +56,8 @@ Location: `apps/api`
 Responsibilities:
 
 - Authentication and profile management
+- Retrieving authenticated user profiles
+- Updating user profile information
 - Restaurant discovery
 - Menu retrieval
 - Cart operations
@@ -187,6 +191,28 @@ Stores:
 6. Mongoose accesses MongoDB.
 7. Results return to the frontend for display.
 
+### Profile Management Flow
+
+1. The user opens the My Profile page in the React frontend.
+2. The frontend requests the authenticated user's profile using `GET /api/profile`.
+3. The API verifies the JWT bearer token through authentication middleware.
+4. The profile controller retrieves the user's information from MongoDB.
+5. The frontend displays the profile information.
+6. The user can update personal details, dietary preferences, allergens, city, delivery address, and default budget.
+7. The frontend sends the updated information using `PUT /api/profile`.
+8. The API authenticates the request and validates the submitted information.
+9. The profile controller updates the user's record in MongoDB.
+10. The updated profile is returned to the frontend with a success message.
+
+### Profile API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/profile` | Retrieve authenticated user profile |
+| PUT | `/api/profile` | Update authenticated user profile |
+
+Both endpoints require JWT bearer-token authentication.
+
 ## 6. Order Safety Flow
 
 The order process uses a preview-and-confirmation approach.
@@ -209,6 +235,8 @@ An order cannot be placed using only a cart request without a valid confirmation
 - Password hashing
 - Per-user cart and order operations
 - Server-side dietary and allergen validation
+- Authenticated profile retrieval and updates
+- Profile input validation
 - Time-limited order confirmations
 - Explicit confirmation before order placement
 - Environment variables for credentials and configuration
@@ -268,4 +296,3 @@ The frontend communicates with the deployed Commerce API and MCP server through 
 - No full LLM-based natural-language understanding pipeline.
 - Evaluation report does not directly test MCP tools.
 - In-memory pending confirmation state is not persistent across server restarts.
-

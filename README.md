@@ -31,6 +31,7 @@ The project focuses on safe food ordering with dietary preferences, allergen res
 ## Features
 
 - User authentication and profile preferences
+- Profile management page for updating personal details, city, delivery address, dietary preferences, allergens, and default budget
 - Restaurant discovery by city
 - Menu browsing
 - Dietary preference validation
@@ -41,6 +42,27 @@ The project focuses on safe food ordering with dietary preferences, allergen res
 - Authenticated MCP server
 - Visible assistant tool activity
 - Backend API evaluation suite
+
+## Profile API
+
+The application provides authenticated profile management through these endpoints:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/profile` | Retrieve the authenticated user's profile |
+| PUT | `/api/profile` | Update the authenticated user's profile |
+
+The profile supports:
+
+- Full name
+- Dietary preference
+- Allergens to avoid
+- City
+- Delivery address
+- Latitude and longitude
+- Default budget
+
+Both endpoints require JWT bearer-token authentication.
 
 ## MCP Commerce Tools
 
@@ -223,6 +245,8 @@ Implemented and tested:
 - Cart operations
 - Order preview
 - Authentication and profile preferences
+- Profile page and profile update workflow
+- Authenticated profile retrieval and update API
 - MCP commerce tool registration
 - Order confirmation safeguards
 - Backend API evaluation suite
