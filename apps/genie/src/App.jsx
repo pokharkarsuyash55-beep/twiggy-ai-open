@@ -247,8 +247,8 @@ function App() {
     return data;
   };
 
-  const handleSend = async () => {
-    const text = input.trim();
+  const handleSend = async (messageText = input) => {
+    const text = messageText.trim();
 
     if (!text || loading) return;
 
@@ -312,10 +312,11 @@ function App() {
         return;
       }
 
-      if (message.includes("search") || message.includes("restaurant") || message.includes("food")) {
+      if (message.includes("search") || message.includes("restaurant") || message.includes("food") || message.includes("vegetarian") || message.includes("veg")) {
         result = await executeTool("search_restaurants", {
           city: "Pune",
-          maxPrice: 500
+          maxPrice: 500,
+          vegetarian: message.includes("vegetarian") || message.includes("veg") ? "true" : undefined
         });
 
         addMessage("assistant", formatRestaurants(getToolData(result)));
@@ -406,7 +407,7 @@ function App() {
       } else {
         addMessage(
           "assistant",
-          "I can search restaurants, show menus, add dishes to your cart, preview orders, place approved orders, track orders, and cancel eligible orders. Try: Search restaurants."
+          "I can search restaurants, show menus, add dishes to your cart, preview orders, place approved orders, track orders, and cancel eligible orders. Try one of the suggestions below."
         );
       }
     } catch (error) {
@@ -439,6 +440,45 @@ function App() {
       <main className="app-main">
         <section className="chat-section">
           <ChatWindow messages={messages} />
+
+          {connected && (
+            <div className="suggestion-panel">
+              <p>Try asking:</p>
+              <div className="suggestion-buttons">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSend("Find restaurants in Pune")}
+                >
+                  🍽️ Find restaurants
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSend("Find vegetarian restaurants")}
+                >
+                  🥗 Vegetarian restaurants
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSend("Show my cart")}
+                >
+                  🛒 View my cart
+                </button>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => handleSend("Show menu for R005")}
+                >
+                  📖 Explore menu
+                </button>
+              </div>
+            </div>
+          )}
 
           {loading && (
             <div className="loading-message">
