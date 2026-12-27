@@ -6,3 +6,5 @@ dist
 coverage
 *.log
 data/atlas-migration/
+.vercel
+.env*
