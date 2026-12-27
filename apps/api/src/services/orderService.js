@@ -73,6 +73,7 @@ const previewOrder = async (user) => {
       unit_price: item.unit_price
     })),
     total_amount: pricing.total_amount,
+    delivery_address: user.address.trim(),
     expires_at: expiresAt,
     is_used: false
   });
