@@ -3,10 +3,13 @@ import ChatWindow from "./components/ChatWindow";
 import ChatInput from "./components/ChatInput";
 import ToolTrace from "./components/ToolTrace";
 import CartPanel from "./components/CartPanel";
+import ProfilePage from "./components/ProfilePage";
 import {
   createEvaluationSession,
   initializeMcp,
-  callTool
+  callTool,
+  getProfile,
+  updateProfile
 } from "./services/api";
 import "./App.css";
 
@@ -25,6 +28,12 @@ function App() {
   const [tools, setTools] = useState([]);
   const [cart, setCart] = useState(null);
   const [pendingConfirmation, setPendingConfirmation] = useState(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profile, setProfile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileStatus, setProfileStatus] = useState("");
+  const [profileError, setProfileError] = useState("");
 
   const addMessage = (role, content) => {
     setMessages(previous => [
@@ -61,6 +70,48 @@ function App() {
     } finally {
       setConnecting(false);
     }
+  };
+
+  const handleOpenProfile = async () => {
+    if (!connected || profileLoading) return;
+
+    try {
+      setProfileLoading(true);
+      setProfileError("");
+      setProfileStatus("");
+
+      const data = await getProfile();
+
+      setProfile(data);
+      setProfileOpen(true);
+    } catch (error) {
+      setProfileError(`Could not load profile: ${error.message}`);
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  const handleSaveProfile = async (form) => {
+    try {
+      setProfileSaving(true);
+      setProfileError("");
+      setProfileStatus("");
+
+      const updatedProfile = await updateProfile(form);
+
+      setProfile(updatedProfile);
+      setProfileStatus("Profile saved successfully.");
+    } catch (error) {
+      setProfileError(`Could not save profile: ${error.message}`);
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleCloseProfile = () => {
+    setProfileOpen(false);
+    setProfileError("");
+    setProfileStatus("");
   };
 
   const executeTool = async (name, args = {}) => {
@@ -428,81 +479,117 @@ function App() {
           </div>
         </div>
 
-        <button
-          className="connect-button"
-          onClick={connect}
-          disabled={connected || connecting}
-        >
-          {connected ? "Connected" : connecting ? "Connecting..." : "Connect"}
-        </button>
+        <div className="header-actions">
+          {connected && (
+            <button
+              type="button"
+              className="profile-nav-button"
+              onClick={handleOpenProfile}
+              disabled={profileLoading}
+            >
+              {profileLoading ? "Loading..." : "My Profile"}
+            </button>
+          )}
+
+          <button
+            className="connect-button"
+            onClick={connect}
+            disabled={connected || connecting}
+          >
+            {connected ? "Connected" : connecting ? "Connecting..." : "Connect"}
+          </button>
+        </div>
       </header>
 
-      <main className="app-main">
-        <section className="chat-section">
-          <ChatWindow messages={messages} />
+      {profileOpen ? (
+        <main className="app-main profile-main">
+          {profileError && (
+            <div className="profile-alert profile-alert-error">
+              {profileError}
+            </div>
+          )}
 
-          {connected && (
-            <div className="suggestion-panel">
-              <p>Try asking:</p>
-              <div className="suggestion-buttons">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSend("Find restaurants in Pune")}
-                >
-                  🍽️ Find restaurants
-                </button>
+          {profileStatus && (
+            <div className="profile-alert profile-alert-success">
+              {profileStatus}
+            </div>
+          )}
 
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSend("Find vegetarian restaurants")}
-                >
-                  🥗 Vegetarian restaurants
-                </button>
+          <ProfilePage
+            profile={profile}
+            onSave={handleSaveProfile}
+            onBack={handleCloseProfile}
+            saving={profileSaving}
+          />
+        </main>
+      ) : (
+        <main className="app-main">
+          <section className="chat-section">
+            <ChatWindow messages={messages} />
 
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSend("Show my cart")}
-                >
-                  🛒 View my cart
-                </button>
+            {connected && (
+              <div className="suggestion-panel">
+                <p>Try asking:</p>
+                <div className="suggestion-buttons">
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSend("Find restaurants in Pune")}
+                  >
+                    🍽️ Find restaurants
+                  </button>
 
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSend("Show menu for R005")}
-                >
-                  📖 Explore menu
-                </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSend("Find vegetarian restaurants")}
+                  >
+                    🥗 Vegetarian restaurants
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSend("Show my cart")}
+                  >
+                    🛒 View my cart
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleSend("Show menu for R005")}
+                  >
+                    📋 Explore menu
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {loading && (
-            <div className="loading-message">
-              Twiggy Genie is working...
-            </div>
-          )}
+            {loading && (
+              <div className="loading-message">
+                Twiggy Genie is working...
+              </div>
+            )}
 
-          <ChatInput
-            value={input}
-            onChange={setInput}
-            onSend={handleSend}
-            disabled={!connected || loading}
-          />
-        </section>
+            <ChatInput
+              value={input}
+              onChange={setInput}
+              onSend={handleSend}
+              disabled={!connected || loading}
+            />
+          </section>
 
-        <aside className="side-section">
-          <CartPanel
-            cart={cart}
-            onRefresh={refreshCart}
-          />
+          <aside className="side-section">
+            <CartPanel
+              cart={cart}
+              onRefresh={refreshCart}
+            />
 
-          <ToolTrace tools={tools} />
-        </aside>
-      </main>
+            <ToolTrace tools={tools} />
+          </aside>
+        </main>
+      )}
 
       <footer className="app-footer">
         Twiggy Genie · Demo Ordering Platform

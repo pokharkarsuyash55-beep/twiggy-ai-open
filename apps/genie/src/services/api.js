@@ -1,4 +1,5 @@
-const COMMERCE_API = import.meta.env.VITE_COMMERCE_API_URL || "http://localhost:5000/api";
+const COMMERCE_API =
+  import.meta.env.VITE_COMMERCE_API_URL || "http://localhost:5000/api";
 const MCP_API = import.meta.env.VITE_MCP_API_URL || "http://localhost:5001/mcp";
 
 let authToken = null;
@@ -9,9 +10,9 @@ const createEvaluationSession = async (profile) => {
   const response = await fetch(`${COMMERCE_API}/eval/token`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(profile)
+    body: JSON.stringify(profile),
   });
 
   const data = await response.json();
@@ -26,6 +27,41 @@ const createEvaluationSession = async (profile) => {
   return data;
 };
 
+const profileRequest = async (method, body) => {
+  if (!authToken) {
+    throw new Error("Please connect to Twiggy Genie first.");
+  }
+
+  const options = {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${authToken}`,
+    },
+  };
+
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(`${COMMERCE_API}/profile`, options);
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Profile request failed");
+  }
+
+  return data.user;
+};
+
+const getProfile = async () => {
+  return profileRequest("GET");
+};
+
+const updateProfile = async (profile) => {
+  return profileRequest("PUT", profile);
+};
+
 const sendMcpRequest = async (body) => {
   if (!authToken) {
     throw new Error("Please create an evaluation session first");
@@ -33,8 +69,8 @@ const sendMcpRequest = async (body) => {
 
   const headers = {
     "Content-Type": "application/json",
-    "Accept": "application/json, text/event-stream",
-    "Authorization": `Bearer ${authToken}`
+    Accept: "application/json, text/event-stream",
+    Authorization: `Bearer ${authToken}`,
   };
 
   if (sessionId) {
@@ -44,7 +80,7 @@ const sendMcpRequest = async (body) => {
   const response = await fetch(MCP_API, {
     method: "POST",
     headers,
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   });
 
   const returnedSessionId = response.headers.get("Mcp-Session-Id");
@@ -69,7 +105,7 @@ const sendMcpRequest = async (body) => {
     for (const event of events) {
       const dataLine = event
         .split(/\r?\n/)
-        .find(line => line.startsWith("data:"));
+        .find((line) => line.startsWith("data:"));
 
       if (dataLine) {
         return JSON.parse(dataLine.slice(5).trim());
@@ -90,9 +126,9 @@ const initializeMcp = async () => {
       capabilities: {},
       clientInfo: {
         name: "twiggy-genie-web",
-        version: "1.0.0"
-      }
-    }
+        version: "1.0.0",
+      },
+    },
   });
 
   if (result?.error) {
@@ -105,7 +141,7 @@ const initializeMcp = async () => {
 
   await sendMcpRequest({
     jsonrpc: "2.0",
-    method: "notifications/initialized"
+    method: "notifications/initialized",
   });
 
   return result;
@@ -122,8 +158,8 @@ const callTool = async (name, args = {}) => {
     method: "tools/call",
     params: {
       name,
-      arguments: args
-    }
+      arguments: args,
+    },
   });
 
   if (result?.error) {
@@ -132,7 +168,7 @@ const callTool = async (name, args = {}) => {
 
   if (result?.result?.isError) {
     const message = result.result.content
-      ?.map(item => item.text || "")
+      ?.map((item) => item.text || "")
       .join("\n");
 
     throw new Error(message || "MCP tool execution failed");
@@ -143,12 +179,14 @@ const callTool = async (name, args = {}) => {
 
 const getSessionStatus = () => ({
   authenticated: Boolean(authToken),
-  initialized: Boolean(sessionId)
+  initialized: Boolean(sessionId),
 });
 
 export {
   createEvaluationSession,
   initializeMcp,
   callTool,
-  getSessionStatus
+  getSessionStatus,
+  getProfile,
+  updateProfile,
 };
