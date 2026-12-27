@@ -1,5 +1,5 @@
-const COMMERCE_API = "http://localhost:5000/api";
-const MCP_API = "http://localhost:5001/mcp";
+const COMMERCE_API = import.meta.env.VITE_COMMERCE_API_URL || "http://localhost:5000/api";
+const MCP_API = import.meta.env.VITE_MCP_API_URL || "http://localhost:5001/mcp";
 
 let authToken = null;
 let sessionId = null;
