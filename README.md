@@ -30,6 +30,8 @@ The project focuses on safe food ordering with dietary preferences, allergen res
 
 ## Features
 
+- Direct access to the Genie web application
+- Connect to Twiggy Genie using the Connect button
 - User authentication and profile preferences
 - Profile management page for updating personal details, city, delivery address, dietary preferences, allergens, and default budget
 - Restaurant discovery by city
@@ -189,6 +191,33 @@ The MCP server runs on port 5001.
 
 Never commit real credentials, tokens, or environment files.
 
+## Test Session and Authentication
+
+The web application opens directly. Users connect to Twiggy Genie using the Connect button.
+
+For API evaluation, a temporary authenticated session can be generated using:
+
+`POST /api/eval/token`
+
+Example request:
+
+```json
+{
+  "diet": "veg",
+  "allergens": ["peanut"],
+  "city": "Pune",
+  "budget": 3000
+}
+```
+
+The endpoint returns a temporary bearer token for authenticated API operations.
+
+Use the returned token in the Authorization header:
+
+`Authorization: Bearer <token>`
+
+The token is generated per evaluation session. No permanent test account credentials are published in this repository.
+
 ## Evaluation
 
 The backend API evaluation report contains 40 automated test intents.
@@ -207,25 +236,6 @@ The backend API evaluation report contains 40 automated test intents.
 Evaluation scope includes authentication, restaurant search, menu retrieval, dietary restrictions, allergen restrictions, closed restaurant filtering, and safe rejection of empty-cart order previews.
 
 **Evaluation limitation:** This is an automated Commerce API evaluation. It does not measure natural-language understanding or directly test the MCP server. No real orders were placed during this evaluation.
-
-## Test Session
-
-A temporary evaluation session can be generated using:
-
-`POST /api/eval/token`
-
-Example request:
-
-```json
-{
-  "diet": "veg",
-  "allergens": ["peanut"],
-  "city": "Pune",
-  "budget": 3000
-}
-```
-
-Use the returned token as a bearer token for authenticated API operations. The token is generated per evaluation session.
 
 ## Safety and Order Guardrails
 
